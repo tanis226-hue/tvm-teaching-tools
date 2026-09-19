@@ -111,8 +111,9 @@ literals.
 **Never commit an institution's logo, seal or lettermark.** The repo is public
 and MIT licensed, and a trademark licence does not travel with a fork: whoever
 clones this would be shipping someone else's mark. `components/SiteHeader.tsx`
-is text only and must stay that way. An earlier version carried an FSW
-lettermark; it was removed for exactly this reason, so do not reintroduce one.
+is text only and must stay that way. An earlier version carried an
+institutional lettermark; it was removed for exactly this reason, so do not
+reintroduce one.
 
 Instructors brand their own class instead: `/instructor` has an optional name
 field, stored as `sessions.label`, rendered in the header on `/s/[code]` and
@@ -122,16 +123,15 @@ domain to anyone holding a session code. Run it through
 `normalizeSessionLabel`, which collapses control characters and caps the
 length.
 
-The default palette is FSW Purple `#470a68` and Aqua `#00bfaa`, published on
-fsw.edu, but the tokens are deliberately named for their role, not the college:
+The default palette is Purple `#470a68` and Aqua `#00bfaa`, but the tokens are
+deliberately named for their role, not any particular college:
 `--color-brand*` and `--color-accent*` in `app/globals.css`. Use the
 `brand`/`accent` Tailwind utilities, never raw `slate-900`, for primary actions
 and active states, so a fork can rebrand by editing two values.
 
-Do not confuse FSW with FGCU. Two `FGCU RERI` citations in `lib/mortgage.ts`
-and the README are correct: that is Florida Gulf Coast University's Regional
-Economic Research Institute, the source for the Lee County price figure, and a
-different institution from the one that teaches this course.
+Note: `FGCU RERI` citations in `lib/mortgage.ts` and the README are correct:
+that is Florida Gulf Coast University's Regional Economic Research Institute,
+the source for the Lee County price figure.
 
 ## Student access
 

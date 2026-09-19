@@ -1,6 +1,6 @@
 # Time Value of Money Teaching Tools — Design
 
-**Course:** Business Mathematics (first-semester freshmen), FSW
+**Course:** Business Mathematics (first-semester freshmen)
 **Last revised:** 2026-08-31
 **Status:** Live at https://tvm-tools.netlify.app
 
