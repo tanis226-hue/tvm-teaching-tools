@@ -74,15 +74,18 @@ export function RetirementCalculator({ code }: { code?: string }) {
   }
 
   return (
-    <main className="mx-auto max-w-lg space-y-5 px-4 py-8">
-      <header>
+    <main className="tvm-width retire">
+      <header className="page-intro"><div>
         <h1 className="text-2xl font-bold text-slate-900">What will retirement cost you?</h1>
         <p className="mt-1 text-sm text-slate-500">
           {code ? `Session ${code}` : 'Practice mode. Nothing you enter here is sent anywhere.'}
-        </p>
+        </p></div>
+        <span className="model-note">Class assumptions from August 30, 2026</span>
       </header>
+      <div className="retirement-lab">
 
-      <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="retirement-fields">
+        <h2>Set your goal</h2>
         <NumberField
           label="Your age now" value={currentAge} min={16} max={70}
           onChange={n => {
@@ -91,7 +94,7 @@ export function RetirementCalculator({ code }: { code?: string }) {
           }}
         />
         <NumberField
-          label="Retire at age" value={retirementAge} min={45} max={80}
+          label="Retire at age" value={safeRetirementAge} min={Math.max(45, currentAge + 1)} max={80}
           onChange={setRetirementAge}
         />
         <NumberField
@@ -106,6 +109,7 @@ export function RetirementCalculator({ code }: { code?: string }) {
             {MATCH_PRESETS.map(m => (
               <button
                 key={m}
+                aria-pressed={matchRate === m}
                 onClick={() => setMatchRate(m)}
                 className={`min-h-11 rounded-lg border px-2 py-2 text-sm font-medium transition-colors ${
                   matchRate === m
@@ -119,16 +123,17 @@ export function RetirementCalculator({ code }: { code?: string }) {
           </div>
           {matchRate > 0 && (
             <p className="mt-2 text-xs text-slate-500">
-              Simplified: a real match is usually a percentage up to a share of your salary.
+              This example assumes no cap. Employers often limit matching to a share of your salary.
             </p>
           )}
         </div>
       </section>
 
       {/* Order is fixed by the spec: the intimidating numbers land before the reassuring one. */}
+      <section className="retirement-results" aria-label="Retirement forecast" aria-live="polite">
       <ResultCard
         emphasis="hero"
-        label={`${usd(desiredIncome)}/mo today becomes, at ${safeRetirementAge}`}
+        label={`First monthly withdrawal at age ${safeRetirementAge}`}
         nominal={r.firstWithdrawal}
         todaysDollars={desiredIncome}
         caption={`${years} years of ${(INFLATION * 100).toFixed(1)}% inflation. That is your first month's withdrawal.`}
@@ -155,11 +160,13 @@ export function RetirementCalculator({ code }: { code?: string }) {
         </div>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      </section>
+      </div>
+      <section className="source-breakdown">
         <h2 className="text-sm font-semibold text-slate-700">Where the money comes from</h2>
         <div className="mt-3 grid grid-cols-2 gap-4">
           <div>
-            <p className="text-xs text-slate-500">You contribute</p>
+            <p className="text-xs text-slate-500">Total deposits</p>
             <p className="text-xl font-semibold tabular-nums">{usd(r.totalContributed)}</p>
           </div>
           <div>
@@ -168,10 +175,11 @@ export function RetirementCalculator({ code }: { code?: string }) {
           </div>
         </div>
         <p className="mt-3 text-sm text-slate-600">
-          The {usd(r.lumpSum - r.totalContributed)} gap is compounding, not saving.
+          Compounding adds {usd(Math.round(r.lumpSum) - Math.round(r.totalContributed))} to the deposits.
         </p>
       </section>
 
+      <div className="retirement-extra">
       <RetirementCharts input={input} />
       <AssumptionsPanel />
 
@@ -191,12 +199,13 @@ PMT = L / FV = ${Math.round(r.firstContribution)}`}
         </pre>
       </FormulaToggle>
 
+      </div>
       {code ? (
         <>
           <button
             onClick={submit}
             disabled={status === 'sending' || status === 'sent'}
-            className="w-full rounded-xl bg-brand py-4 text-lg font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark disabled:bg-slate-400"
+            className="mt-6 w-full rounded-xl bg-brand py-4 text-lg font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark disabled:bg-slate-400"
           >
             {status === 'sent'
               ? 'Sent to the class results'
@@ -205,7 +214,7 @@ PMT = L / FV = ${Math.round(r.firstContribution)}`}
                 : 'Send my answer to the class'}
           </button>
           {status === 'sent' && (
-            <p className="text-center text-sm text-slate-500">
+            <p className="mt-4 text-center text-sm text-slate-500">
               Anonymous. Change anything above and send again to update your answer.
             </p>
           )}

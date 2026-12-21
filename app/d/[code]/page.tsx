@@ -2,11 +2,9 @@
 
 import { use, useCallback, useEffect, useState } from 'react'
 import type { SubmissionRow } from '@/lib/db'
-import { median } from '@/lib/stats'
-import { usd } from '@/lib/format'
-import { DashboardCharts } from '@/components/DashboardCharts'
+import { ClassStats, DashboardCharts } from '@/components/DashboardCharts'
 import { SiteHeader } from '@/components/SiteHeader'
-import { instructorTokenKey } from '@/app/instructor/page'
+import { instructorTokenKey } from '@/lib/instructor'
 
 const POLL_MS = 8_000
 // A dashboard left open on a projector or a laptop lid would otherwise poll
@@ -16,22 +14,6 @@ const POLL_MS = 8_000
 // rest of the month, so this cap is the difference between a slow page and a
 // dead one in the next lecture.
 const MAX_POLL_MS = 3 * 60 * 60 * 1000
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <p className="text-lg text-slate-500">{label}</p>
-      <p className="mt-1 text-4xl font-bold tabular-nums text-slate-900">{value}</p>
-    </div>
-  )
-}
-
-function percentileSpread(xs: number[]): string {
-  if (xs.length === 0) return '-'
-  const s = [...xs].sort((a, b) => a - b)
-  const at = (q: number) => s[Math.min(s.length - 1, Math.floor(q * (s.length - 1)))]
-  return `${usd(at(0.1))} - ${usd(at(0.9))}`
-}
 
 export default function DashboardPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params)
@@ -100,26 +82,16 @@ export default function DashboardPage({ params }: { params: Promise<{ code: stri
     return () => clearInterval(t)
   }, [load, stopped])
 
-  const incomes = rows.map(r => Number(r.desired_income))
-  const contributions = rows.map(r => Number(r.first_contribution))
-
   return (
     <>
       <SiteHeader label={label} />
-      <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
+      <main className="tvm-width classroom space-y-6">
         <header className="flex flex-wrap items-baseline justify-between gap-4">
           <h1 className="text-4xl font-bold text-slate-900">Class results</h1>
           <p className="font-mono text-3xl font-bold tracking-widest text-slate-500">{code}</p>
         </header>
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Stat label="Responses" value={String(rows.length)} />
-          <Stat label="Median target income" value={usd(median(incomes))} />
-          <Stat label="Median monthly saving" value={usd(median(contributions))} />
-          {/* Min-to-max would be pinned to the full legal range by any two
-              students who pick the extremes, which happens immediately. */}
-          <Stat label="Middle 80% of targets" value={percentileSpread(incomes)} />
-        </div>
+        <ClassStats rows={rows} />
 
         {error && <p className="text-center text-xl text-red-600">{error}</p>}
 
@@ -140,7 +112,7 @@ export default function DashboardPage({ params }: { params: Promise<{ code: stri
           </div>
         )}
 
-        {stopped && (
+        {stopped && !closed && (
           <div className="rounded-2xl border-2 border-amber-500 bg-amber-50 p-6 text-center">
             <p className="text-lg text-amber-900">
               Live updates paused to save database time.

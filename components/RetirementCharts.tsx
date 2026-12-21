@@ -37,10 +37,10 @@ export function RetirementCharts({ input }: { input: RetirementInput }) {
   const residual = (accum.at(-1)?.balance ?? 0) * ESTATE_RESIDUAL
 
   return (
-    <div className="space-y-4">
+    <div className="retire-charts">
       <ChartFrame
         title="Your balance over time"
-        note="Blue is what you put in. Green is what compounding added."
+        note="Blue shows deposits. Green shows investment growth."
       >
         <ResponsiveContainer>
           <AreaChart data={accum} margin={MARGIN}>

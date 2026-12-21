@@ -19,7 +19,7 @@ const perYear = (n: number) => `${usd(n)}/yr`
 
 type PresetName = keyof typeof PRESETS
 
-// National opens the lesson because it breaks even at 10.3 years, giving the
+// National opens the lesson because it breaks even at 9.3 years, giving the
 // class a working baseline. Fort Myers is the second act: with sourced Lee
 // County inputs it never breaks even, and that contrast is the lesson.
 const PRESET_LABELS: [PresetName, string][] = [
@@ -76,8 +76,8 @@ export default function RentBuyPage() {
   const headline =
     be === null
       ? {
-          lead: 'Buying pulls ahead after',
-          figure: 'never',
+          lead: 'Does buying pull ahead?',
+          figure: 'No',
           detail: `On the same budget, the renter stays ahead for all ${HORIZON_YEARS} years.`,
         }
       : settled === null
@@ -104,9 +104,17 @@ export default function RentBuyPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-[1600px] px-6 py-6">
+      <main className="rent-tool mx-auto w-full max-w-[1520px] px-6 py-6">
         <header className="flex flex-wrap items-baseline justify-between gap-4 pb-4">
-          <h1 className="text-4xl font-bold text-slate-900">Rent or buy?</h1>
+          <div className="max-w-2xl">
+            <h1 className="rent-title">Rent or buy?</h1>
+            <p className="mt-2 text-sm text-slate-600">
+              Class presets dated August 30, 2026. Mortgage rates from Freddie Mac PMMS (August 27).
+              {lastPreset === "fortMyers"
+                ? " Lee County price from Florida Realtors via FGCU RERI and metro rent from Zillow ZORI (July 2026)."
+                : " National rent from Zillow ZORI (July 31, 2026)."}
+            </p>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {PRESET_LABELS.map(([k, label]) => (
               <button
@@ -132,13 +140,13 @@ export default function RentBuyPage() {
           </div>
         </header>
 
-        <section className="sticky top-0 z-20 -mx-6 flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b-[3px] border-accent bg-brand px-6 py-3 text-white shadow-sm">
+        <section className="rent-headline sticky top-0 z-20 -mx-6 flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b-[3px] border-accent bg-brand px-6 py-3 text-white shadow-sm">
           <p className="text-lg text-white/75">{headline.lead}</p>
           <p className="text-4xl font-bold tabular-nums">{headline.figure}</p>
           <p className="text-base text-white/75">{headline.detail}</p>
         </section>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[340px_1fr]">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
           <aside className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div>
               <p className="text-base text-slate-600">Down payment</p>
@@ -269,8 +277,8 @@ export default function RentBuyPage() {
             </details>
           </aside>
 
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="min-w-0 space-y-6">
+            <div className="rent-stats grid grid-cols-2 gap-4 xl:grid-cols-4">
               {[
                 ['Cash to close', usd(result.upfront)],
                 ['Monthly P&I, fixed', usd(result.monthlyPI)],
@@ -305,7 +313,7 @@ export default function RentBuyPage() {
 
             <RentBuyCharts input={input} result={result} />
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-4 xl:grid-cols-2">
               <Callout title="Read the red line: that is the case for buying">
                 In <em>Fixed payment vs rising rent</em>, the flat blue line is principal and
                 interest and the red one is rent. Rent starts at {usd(input.startingRent)} and

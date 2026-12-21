@@ -6,12 +6,15 @@
 |---|---|
 | Retirement calculator (students, anytime) | https://tvm-tools.netlify.app/retirement |
 | Rent vs buy (students and projector) | https://tvm-tools.netlify.app/rentbuy |
+| Classroom demo (24 fictional responses) | Run locally at `/demo` |
 | Start a class session (instructor) | https://tvm-tools.netlify.app/instructor |
 
 Two web tools for a first-semester Business Mathematics course. Free to use, no sign-in, nothing to install, and not tied to any one college: put your own class name on a session and the header follows. The Fort Myers housing preset comes from the course this was originally built for.
 
 - **Module 1, Retirement calculator.** Student-facing and mobile-first. During a lecture it is reached by QR code and can send an anonymous answer to a live instructor dashboard. Outside of a lecture, `/retirement` is the same calculator with the submit step removed, so a student can revisit it any time.
 - **Module 2, Rent vs buy explorer.** Slider-driven. Surfaces a breakeven year and lets you move it. No database, no session, so students can open it directly too.
+
+The home page compares three saving ages with the retirement model. The classroom demo at `/demo` lets instructors move retirement dates five years earlier or later for 24 fictional examples. It uses the same charts as the live dashboard and never calls the database or creates a session.
 
 Both student-facing pages are static and hit no database. Only the class-session flow (`/instructor`, `/s/[code]`, `/d/[code]`) needs `DATABASE_URL`.
 
@@ -39,8 +42,7 @@ numbers and the lesson lands harder.
 
 **On branding.** No college logo or seal is committed to this repo, and none should be:
 a trademark licence does not travel with a fork, and most institutions restrict their
-mark to approved licensees. The header is text only. The default palette is a
-published purple and aqua, living as `--color-brand` and `--color-accent` in
+mark to approved licensees. The header is text only. The default palette is purple and mint, living as `--color-brand` and `--color-accent` in
 `app/globals.css`; change those two tokens and the whole app follows. If your own
 institution has cleared you to use its mark, add the file in your fork, not here.
 
@@ -54,7 +56,7 @@ npm run dev
 Module 2 and all the math run with no configuration. Only Module 1's class aggregation needs a database.
 
 ```bash
-npm test        # 117 tests: published worked examples plus model constraints
+npm test        # published worked examples plus model constraints
 npm run build
 ```
 
