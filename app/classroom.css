@@ -63,7 +63,7 @@ button:enabled,summary { cursor:pointer }
 .class-invite { padding:26px 30px; border-radius:18px; background:var(--color-brand-tint) }
 .class-invite h2 { font-size:23px }
 .class-invite p { max-width:60ch }
-.class-links { display:flex; flex:none; gap:10px }
+.class-links { display:flex; flex-wrap:wrap; gap:10px }
 
 .classroom,.instruct,.retire { padding-block:42px 52px }
 .page-intro { margin-bottom:26px }

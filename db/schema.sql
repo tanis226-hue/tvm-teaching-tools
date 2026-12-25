@@ -29,3 +29,28 @@ create table if not exists submissions (
 );
 
 create index if not exists submissions_session_idx on submissions (session_id);
+
+-- Anonymous surveys. Separate from sessions so Module 1's columns and checks
+-- stay as they are. Questions are stored with the survey because the
+-- instructor writes them per survey.
+create table if not exists surveys (
+  id               uuid primary key default gen_random_uuid(),
+  code             text unique not null,
+  instructor_token text not null,
+  label            text,
+  title            text not null,
+  questions        jsonb not null,
+  created_at       timestamptz not null default now(),
+  closed_at        timestamptz
+);
+
+create table if not exists survey_responses (
+  id          uuid primary key default gen_random_uuid(),
+  survey_id   uuid not null references surveys(id) on delete cascade,
+  device_hash text not null,
+  answers     jsonb not null,
+  created_at  timestamptz not null default now(),
+  unique (survey_id, device_hash)
+);
+
+create index if not exists survey_responses_survey_idx on survey_responses (survey_id);

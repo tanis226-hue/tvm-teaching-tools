@@ -1,8 +1,9 @@
 import { neon } from '@neondatabase/serverless'
 import { generateSessionCode } from './session-code'
+import type { Answer, Question } from './survey'
 
 // Lazy so the app builds and Module 2 runs without a database configured.
-// Only Module 1's persistence needs DATABASE_URL.
+// Classroom sessions and surveys use DATABASE_URL.
 let client: ReturnType<typeof neon> | null = null
 function sql() {
   if (!client) {
@@ -139,6 +140,93 @@ export async function listSubmissions(sessionId: string): Promise<SubmissionRow[
 export async function closeSession(code: string, instructorToken: string) {
   const rows = (await sql()`
     update sessions set closed_at = now()
+    where code = ${code.toUpperCase()} and instructor_token = ${instructorToken}
+    returning id
+  `) as unknown as { id: string }[]
+  return rows.length > 0
+}
+
+export type SurveyRow = {
+  id: string
+  code: string
+  label: string | null
+  title: string
+  questions: Question[]
+  closed_at: string | null
+  created_at: string
+}
+
+export const MAX_RESPONSES_PER_SURVEY = 1000
+
+export async function createSurvey(title: string, questions: Question[], label: string | null) {
+  await sql()`
+    delete from surveys
+    where created_at < now() - make_interval(days => ${RETENTION_DAYS})
+  `
+  const code = generateSessionCode()
+  const instructorToken = crypto.randomUUID()
+  await sql()`
+    insert into surveys (code, instructor_token, label, title, questions)
+    values (${code}, ${instructorToken}, ${label}, ${title}, ${JSON.stringify(questions)}::jsonb)
+  `
+  return { code, instructorToken }
+}
+
+export async function getSurvey(code: string): Promise<SurveyRow | null> {
+  const rows = (await sql()`
+    select id, code, label, title, questions, closed_at, created_at from surveys
+    where code = ${code.toUpperCase()}
+      and created_at >= now() - make_interval(days => ${RETENTION_DAYS})
+  `) as unknown as SurveyRow[]
+  return rows[0] ?? null
+}
+
+export async function countSurveyResponses(surveyId: string): Promise<number> {
+  const rows = (await sql()`
+    select count(*)::int as n from survey_responses where survey_id = ${surveyId}
+  `) as unknown as { n: number }[]
+  return rows[0].n
+}
+
+// Same cap-in-one-statement shape as upsertSubmission, for the same reasons.
+export async function upsertSurveyResponse(surveyId: string, deviceHash: string, answers: Answer[]) {
+  const rows = (await sql()`
+    insert into survey_responses (survey_id, device_hash, answers)
+    select ${surveyId}, ${deviceHash}, ${JSON.stringify(answers)}::jsonb
+    where (
+      select count(*) from survey_responses where survey_id = ${surveyId}
+    ) < ${MAX_RESPONSES_PER_SURVEY}
+    or exists (
+      select 1 from survey_responses
+      where survey_id = ${surveyId} and device_hash = ${deviceHash}
+    )
+    on conflict (survey_id, device_hash) do update set
+      answers = excluded.answers,
+      created_at = now()
+    returning id
+  `) as unknown as { id: string }[]
+  return rows.length > 0
+}
+
+// Ordered by id (a random uuid), not time, so the export cannot be lined up
+// against who was seen scanning the code when.
+export async function listSurveyAnswers(surveyId: string): Promise<Answer[][]> {
+  const rows = (await sql()`
+    select answers from survey_responses where survey_id = ${surveyId} order by id
+  `) as unknown as { answers: Answer[] }[]
+  return rows.map(r => r.answers)
+}
+
+export async function isSurveyInstructor(code: string, instructorToken: string) {
+  const rows = (await sql()`
+    select 1 from surveys where code = ${code.toUpperCase()} and instructor_token = ${instructorToken}
+  `) as unknown as unknown[]
+  return rows.length > 0
+}
+
+export async function closeSurvey(code: string, instructorToken: string) {
+  const rows = (await sql()`
+    update surveys set closed_at = now()
     where code = ${code.toUpperCase()} and instructor_token = ${instructorToken}
     returning id
   `) as unknown as { id: string }[]

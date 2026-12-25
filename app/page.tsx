@@ -36,11 +36,12 @@ export default function Home() {
         <section className="class-invite">
           <div>
             <h2>Bring it to class</h2>
-            <p>Explore 24 fictional responses or start a session to collect anonymous answers from your class.</p>
+            <p>Explore 24 sample responses, run a retirement exercise or write your own survey.</p>
           </div>
           <div className="class-links">
             <Link href="/demo" className="tvm-button">Try class demo</Link>
             <Link href="/instructor" className="tvm-button secondary">Start a session</Link>
+            <Link href="/survey" className="tvm-button secondary">Create a survey</Link>
           </div>
         </section>
       </main>

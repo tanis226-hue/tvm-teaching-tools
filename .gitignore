@@ -43,3 +43,22 @@ next-env.d.ts
 
 # Local Netlify folder
 .netlify
+
+# Private files and local tooling
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.db
+*.db-*
+*.log
+.netlify/
+.claude/
+.codex/
+test-results/
+playwright-report/
+*.csv

@@ -16,7 +16,7 @@ Two web tools for a first-semester Business Mathematics course. Free to use, no 
 
 The home page compares three saving ages with the retirement model. The classroom demo at `/demo` lets instructors move retirement dates five years earlier or later for 24 fictional examples. It uses the same charts as the live dashboard and never calls the database or creates a session.
 
-Both student-facing pages are static and hit no database. Only the class-session flow (`/instructor`, `/s/[code]`, `/d/[code]`) needs `DATABASE_URL`.
+Both student-facing pages are static and hit no database. Class sessions and surveys need `DATABASE_URL`.
 
 ## Using this in your own course
 
@@ -53,7 +53,7 @@ npm install
 npm run dev
 ```
 
-Module 2 and all the math run with no configuration. Only Module 1's class aggregation needs a database.
+Module 2 and all the math run with no configuration. Class aggregation and surveys use a database.
 
 ```bash
 npm test        # published worked examples plus model constraints
@@ -76,6 +76,12 @@ Next.js and provisions the OpenNext adapter, and restating the defaults would on
 drift. Do **not** use Netlify's "add a database" button; it provisions a separate database
 under a different variable name and every Module 1 route would start returning 500s while
 the build stays green.
+
+## Classroom surveys
+
+Apply `db/schema.sql` to your own database before using `/survey`. Existing installations can rerun the schema to add the two survey tables. Start from the feedback template or write your own questions. Share the QR code and keep the results page off the projector. The instructor can close submissions and export responses as CSV.
+
+Use a private browser profile. The instructor access token stays in that profile’s local storage. Clearing it loses access. Anyone using the same profile could view responses. Avoid identifying questions and keep downloads private. The app uses a browser identifier scoped to the survey to handle repeat submissions. Surveys expire after seven days. Creating a new survey removes expired surveys and their responses.
 
 ## Database
 
@@ -218,7 +224,9 @@ app/s/[code]         student calculator
 app/d/[code]         instructor dashboard
 app/instructor       session launcher and QR code
 app/rentbuy          Module 2
-app/api              session create/close/results, submission
+app/survey           survey editor, presenter and results export
+app/q/[code]         survey questionnaire
+app/api              class sessions, surveys and submissions
 ```
 
 ## License
